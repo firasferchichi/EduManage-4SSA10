@@ -1,0 +1,19 @@
+﻿# Java / Maven
+target/
+*.class
+*.log
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# Système / secrets
+.DS_Store
+Thumbs.db
+.env
