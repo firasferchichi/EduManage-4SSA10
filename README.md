@@ -19,11 +19,13 @@ Plateforme de gestion intégrée d'une école / université basée sur une archi
 - `Documentation/` : présentation, diagrammes, dossier technique
 
 ## Lancement
-1. MySQL
+1. Bases de donnees : MySQL (services existants) et PostgreSQL (`frais-service`)
 2. `eureka-server` (8761)
 3. Les microservices
-4. `api-gateway` (8888)
+4. `api-gateway` (8080)
 5. `Frontend` : `npm install` puis `npm start` → http://localhost:4200
+
+Le backend actuel (Eureka, API Gateway et frais-service) est documenté dans [`Backend/README.md`](Backend/README.md).
 
 ## Branches
 `main` ← `develop` ← `feature/<service>` (pull request obligatoire)
