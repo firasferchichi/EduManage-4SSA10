@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="API Gateway (18080)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="api-gateway" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="tn.unicore.edumanage.gateway.ApiGatewayApplication" />
+    <option name="ACTIVE_PROFILES" value="" />
+    <option name="VM_PARAMETERS" value="" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <envs>
+      <env name="SERVER_PORT" value="18080" />
+      <env name="EUREKA_CLIENT_SERVICEURL_DEFAULTZONE" value="http://localhost:8761/eureka/" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
