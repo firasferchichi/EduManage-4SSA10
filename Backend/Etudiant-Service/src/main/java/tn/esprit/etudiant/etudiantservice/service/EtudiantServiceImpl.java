@@ -27,16 +27,18 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantRepository.save(etudiant);
     }
 
-    @Override
-    public Etudiant afficherEtudiant(Long id) {
-        return etudiantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Etudiant introuvable avec id : " + id));
-    }
+
 
     @Override
     public void supprimerEtudiant(Long id) {
         Optional<Etudiant> etud= etudiantRepository.findById(id);
         etud.get().setArchive(true);
+        etudiantRepository.save(etud.get());
+    }
+    @Override
+    public Etudiant afficherEtudiant(Long id) {
+        return etudiantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Etudiant introuvable avec id : " + id));
     }
 
     @Override

@@ -6,6 +6,7 @@ import lombok.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Getter
@@ -37,9 +38,11 @@ public class Etudiant {
 
     private boolean archive;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL)
     private List<Parcours> parcours = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL)
     private List<Tuteur> tuteurs = new ArrayList<>();
 }

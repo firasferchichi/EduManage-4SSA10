@@ -1,5 +1,6 @@
 package tn.esprit.etudiant.etudiantservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,6 +20,7 @@ public class Parcours {
     private String anneeUniversitaire;
     private Integer tauxBourse;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "etudiant_id")
     private Etudiant etudiant;

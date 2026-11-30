@@ -26,15 +26,16 @@ public class ParcoursServiceImpl implements ParcoursService {
         return parcoursRepository.save(parcours);
     }
 
-    @Override
-    public Parcours afficherParcours(Long id) {
-        return parcoursRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Parcours introuvable avec id : " + id));
-    }
 
     @Override
     public void supprimerParcours(Long id) {
         parcoursRepository.deleteById(id);
+    }
+
+    @Override
+    public Parcours afficherParcours(Long id) {
+        return parcoursRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Parcours introuvable avec id : " + id));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package tn.esprit.etudiant.etudiantservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,6 +21,7 @@ public class Tuteur {
     private String email;
     private String lien;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "etudiant_id")
     private Etudiant etudiant;
