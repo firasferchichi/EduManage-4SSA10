@@ -1,0 +1,97 @@
+### =====================================================================
+### Tests CRUD reclamation-service VIA L'API GATEWAY (port 8888)
+### Dans IntelliJ : cliquer sur ▶ à gauche de chaque requête
+### Ordre : Eureka → reclamation-service → api-gateway, puis lancer les requêtes
+### =====================================================================
+
+@gateway = http://localhost:8888
+
+### 1. CREATE — déposer une réclamation (→ 201, statut EN_ATTENTE, référence REC-2026-xxxx)
+POST {{gateway}}/api/reclamations
+Content-Type: application/json
+
+{
+  "objet": "Absence non justifiée erronée",
+  "description": "Une absence est enregistrée le 20/11 alors que j'étais présent au cours de réseaux.",
+  "categorie": "ADMINISTRATIVE",
+  "priorite": "HAUTE",
+  "auteurId": 3,
+  "typeAuteur": "ETUDIANT"
+}
+
+> {% client.global.set("id", response.body.id); %}
+
+### 2. READ ALL — toutes les réclamations (les plus récentes d'abord)
+GET {{gateway}}/api/reclamations
+
+### 3. READ ALL filtré par statut
+GET {{gateway}}/api/reclamations?statut=EN_ATTENTE
+
+### 4. READ ONE — par id
+GET {{gateway}}/api/reclamations/{{id}}
+
+### 5. READ par référence
+GET {{gateway}}/api/reclamations/reference/REC-2026-0001
+
+
+
+### 6. READ par auteur
+GET {{gateway}}/api/reclamations/auteur/ETUDIANT/1
+
+### 7. UPDATE — modifier (autorisé seulement si EN_ATTENTE)
+PUT {{gateway}}/api/reclamations/{{id}}
+Content-Type: application/json
+
+{
+  "objet": "Absence non justifiée erronée (cours réseaux)",
+  "description": "Une absence est enregistrée le 20/11 alors que j'étais présent au cours de réseaux de 9h.",
+  "categorie": "ADMINISTRATIVE",
+  "priorite": "MOYENNE",
+  "auteurId": 3,
+  "typeAuteur": "ETUDIANT"
+}
+
+### 8. TRAITER — passer EN_COURS
+PATCH {{gateway}}/api/reclamations/{{id}}/statut
+Content-Type: application/json
+
+{
+  "statut": "EN_COURS",
+  "reponse": "Vérification en cours auprès de l'enseignant."
+}
+
+### 9. TRAITER — clôturer (RESOLUE / REJETEE, réponse obligatoire)
+PATCH {{gateway}}/api/reclamations/{{id}}/statut
+Content-Type: application/json
+
+{
+  "statut": "RESOLUE",
+  "reponse": "L'absence a été supprimée."
+}
+
+### 10. UPDATE après clôture → 409 Conflict attendu
+PUT {{gateway}}/api/reclamations/{{id}}
+Content-Type: application/json
+
+{
+  "objet": "Tentative de modification",
+  "description": "Cette modification doit être refusée car la réclamation est clôturée.",
+  "categorie": "AUTRE",
+  "auteurId": 3,
+  "typeAuteur": "ETUDIANT"
+}
+
+### 11. Validation → 400 avec fieldErrors attendu
+POST {{gateway}}/api/reclamations
+Content-Type: application/json
+
+{
+  "objet": "",
+  "categorie": "NOTE"
+}
+
+### 12. DELETE (→ 204)
+DELETE {{gateway}}/api/reclamations/{{id}}
+
+### 13. READ après suppression → 404 attendu
+GET {{gateway}}/api/reclamations/{{id}}
