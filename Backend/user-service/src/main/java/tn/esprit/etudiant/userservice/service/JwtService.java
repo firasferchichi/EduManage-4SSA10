@@ -8,4 +8,6 @@ public interface JwtService {
     String generateToken(User user, Long sessionId);
 
     Claims extractClaims(String token);
+
+    boolean isTokenValid(String token);
 }
