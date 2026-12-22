@@ -23,8 +23,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(nullable = false)
-    private String password;
+    @Column(nullable = false, unique = true, length = 64)
+    private String keycloakId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -48,4 +48,9 @@ public class User {
             role = Role.ETUDIANT;
         }
     }
+    @Column(length = 100)
+    private String firstName;
+
+    @Column(length = 100)
+    private String lastName;
 }

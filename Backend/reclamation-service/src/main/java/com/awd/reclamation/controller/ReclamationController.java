@@ -1,5 +1,6 @@
 package com.awd.reclamation.controller;
 
+import com.awd.reclamation.config.Roles;
 import com.awd.reclamation.dto.ReclamationRequest;
 import com.awd.reclamation.dto.ReclamationResponse;
 import com.awd.reclamation.dto.ReclamationStatutRequest;
@@ -18,6 +19,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -39,6 +41,7 @@ public class ReclamationController {
             @ApiResponse(responseCode = "400", description = "Données invalides",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    @PreAuthorize(Roles.DEPOSANTS)
     public ResponseEntity<ReclamationResponse> create(@Valid @RequestBody ReclamationRequest request) {
         ReclamationResponse created = reclamationService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -48,6 +51,7 @@ public class ReclamationController {
 
     @GetMapping
     @Operation(summary = "Lister les réclamations (les plus récentes d'abord), filtre optionnel par statut")
+    @PreAuthorize(Roles.ADMIN)
     public List<ReclamationResponse> findAll(
             @Parameter(description = "EN_ATTENTE, EN_COURS, RESOLUE ou REJETEE")
             @RequestParam(required = false) StatutReclamation statut) {
@@ -61,18 +65,21 @@ public class ReclamationController {
             @ApiResponse(responseCode = "404", description = "Réclamation introuvable",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    @PreAuthorize(Roles.DEPOSANTS)
     public ReclamationResponse findById(@PathVariable String id) {
         return reclamationService.findById(id);
     }
 
     @GetMapping("/reference/{reference}")
     @Operation(summary = "Consulter une réclamation par sa référence (ex : REC-2026-0001)")
+    @PreAuthorize(Roles.DEPOSANTS)
     public ReclamationResponse findByReference(@PathVariable String reference) {
         return reclamationService.findByReference(reference);
     }
 
     @GetMapping("/auteur/{typeAuteur}/{auteurId}")
     @Operation(summary = "Réclamations d'un étudiant ou d'un enseignant")
+    @PreAuthorize(Roles.DEPOSANTS)
     public List<ReclamationResponse> findByAuteur(@PathVariable TypeAuteur typeAuteur, @PathVariable Long auteurId) {
         return reclamationService.findByAuteur(typeAuteur, auteurId);
     }
@@ -86,6 +93,7 @@ public class ReclamationController {
             @ApiResponse(responseCode = "409", description = "Réclamation déjà prise en charge",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    @PreAuthorize(Roles.DEPOSANTS)
     public ReclamationResponse update(@PathVariable String id, @Valid @RequestBody ReclamationRequest request) {
         return reclamationService.update(id, request);
     }
@@ -101,6 +109,7 @@ public class ReclamationController {
             @ApiResponse(responseCode = "409", description = "Réclamation déjà clôturée",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    @PreAuthorize(Roles.ADMIN)
     public ReclamationResponse changerStatut(@PathVariable String id, @Valid @RequestBody ReclamationStatutRequest request) {
         return reclamationService.changerStatut(id, request);
     }
@@ -113,6 +122,7 @@ public class ReclamationController {
             @ApiResponse(responseCode = "404", description = "Réclamation introuvable",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    @PreAuthorize(Roles.ADMIN)
     public void delete(@PathVariable String id) {
         reclamationService.delete(id);
     }

@@ -12,18 +12,12 @@ public class UserSecurity {
     private final UserRepository userRepository;
 
     public boolean isOwner(Long userId, Authentication authentication) {
-
         if (authentication == null || !authentication.isAuthenticated()) {
             return false;
         }
-
-        String email = authentication.getName();
-
+        String sub = authentication.getName();
         return userRepository.findById(userId)
-                .map(user -> {
-                    System.out.println("Database email: " + user.getEmail());
-                    return user.getEmail().equals(email);
-                })
+                .map(u -> sub.equals(u.getKeycloakId()))
                 .orElse(false);
     }
 }
