@@ -46,7 +46,7 @@ class TarifServiceTest {
         var result = tarifService.lister();
 
         assertThat(result).hasSize(1);
-        assertThat(result.getFirst().libelle()).isEqualTo("Inscription");
-        assertThat(result.getFirst().montant()).isEqualByComparingTo("80.00");
+        assertThat(result.get(0).libelle()).isEqualTo("Inscription");
+        assertThat(result.get(0).montant()).isEqualByComparingTo("80.00");
     }
 }

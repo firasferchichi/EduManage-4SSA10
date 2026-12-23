@@ -15,6 +15,8 @@ public interface FactureRepository extends JpaRepository<Facture, Long> {
 
     List<Facture> findAllByEtudiantIdOrderByIdAsc(Long etudiantId);
 
+    boolean existsByNumero(String numero);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from Facture f where f.id = :id")
     Optional<Facture> findByIdForUpdate(@Param("id") Long id);

@@ -39,14 +39,28 @@ public class Tarif {
     @Column(nullable = false)
     private boolean actif = true;
 
+    @Size(max = 120)
+    @Column(length = 120)
+    private String filiere;
+
+    @Size(max = 40)
+    @Column(length = 40)
+    private String niveau;
+
     protected Tarif() {
     }
 
     public Tarif(String libelle, String description, BigDecimal montant, boolean actif) {
+        this(libelle, description, montant, actif, null, null);
+    }
+
+    public Tarif(String libelle, String description, BigDecimal montant, boolean actif, String filiere, String niveau) {
         this.libelle = libelle;
         this.description = description;
         this.montant = montant;
         this.actif = actif;
+        this.filiere = filiere;
+        this.niveau = niveau;
     }
 
     public Long getId() {
@@ -67,5 +81,13 @@ public class Tarif {
 
     public boolean isActif() {
         return actif;
+    }
+
+    public String getFiliere() {
+        return filiere;
+    }
+
+    public String getNiveau() {
+        return niveau;
     }
 }

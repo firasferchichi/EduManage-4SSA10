@@ -34,6 +34,17 @@ mvn -f Backend\pom.xml -pl api-gateway spring-boot:run
 
 The registry dashboard is at `http://localhost:8761`; the gateway listens on `http://localhost:8080`; frais-service listens on `http://localhost:8086`. Start Eureka first, then frais-service and the gateway. The gateway routes `/api/**` to the registered `frais-service` instance through Eureka and Spring Cloud LoadBalancer. To override service addresses/ports, set `SERVER_PORT` and `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE`.
 
+## Docker Compose
+
+From the repository root, set `POSTGRES_PASSWORD` and `RABBITMQ_PASSWORD`, then start the deployment stack:
+
+```powershell
+docker compose -f docker-compose.yml config
+docker compose -f docker-compose.yml up --build -d
+```
+
+The Compose stack provides PostgreSQL, RabbitMQ, and `frais-service` on port `8086`. Override connection settings with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE`, or `FRAIS_STANDARD_TARIF_MONTANT`. The default Eureka DNS target is `eureka-server:8761`; provide that service or set an accessible registry URL before deployment.
+
 ## API
 
 OpenAPI UI: `http://localhost:8086/swagger-ui.html`; JSON document: `http://localhost:8086/v3/api-docs`.

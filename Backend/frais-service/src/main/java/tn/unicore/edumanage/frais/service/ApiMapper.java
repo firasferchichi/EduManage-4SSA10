@@ -15,7 +15,7 @@ public final class ApiMapper {
 
     public static TarifResponse toResponse(Tarif tarif) {
         return new TarifResponse(tarif.getId(), tarif.getLibelle(), tarif.getDescription(),
-                tarif.getMontant(), tarif.isActif());
+                tarif.getMontant(), tarif.isActif(), tarif.getFiliere(), tarif.getNiveau());
     }
 
     public static FactureResponse toResponse(Facture facture) {

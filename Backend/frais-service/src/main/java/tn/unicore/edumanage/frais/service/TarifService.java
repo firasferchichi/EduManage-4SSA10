@@ -19,7 +19,8 @@ public class TarifService {
 
     @Transactional
     public TarifResponse creer(CreateTarifRequest request) {
-        var tarif = new Tarif(request.libelle().trim(), request.description(), request.montant(), request.actif());
+        var tarif = new Tarif(request.libelle().trim(), request.description(), request.montant(), request.actif(),
+                request.filiere(), request.niveau());
         return ApiMapper.toResponse(tarifRepository.save(tarif));
     }
 

@@ -89,8 +89,44 @@ public class Facture {
         statut = montantRestant.signum() == 0 ? StatutFacture.PAYEE : StatutFacture.PARTIELLEMENT_PAYEE;
     }
 
+    public void ajouterLigne(LigneFacture ligne) {
+        ligne.setFacture(this);
+        lignes.add(ligne);
+    }
+
+    public void ajouterPenalite(BigDecimal montant) {
+        if (montant == null || montant.signum() <= 0) {
+            return;
+        }
+        var ligne = new LigneFacture("Penalite de retard", 1, montant.setScale(2, java.math.RoundingMode.HALF_UP), null);
+        ligne.setFacture(this);
+        lignes.add(ligne);
+        montantTotal = montantTotal.add(ligne.getMontant()).setScale(2, java.math.RoundingMode.HALF_UP);
+        montantRestant = montantTotal.subtract(montantPaye).setScale(2, java.math.RoundingMode.HALF_UP);
+        if (statut != StatutFacture.PAYEE && statut != StatutFacture.ANNULEE) {
+            statut = montantPaye.signum() == 0 ? StatutFacture.EN_ATTENTE : StatutFacture.PARTIELLEMENT_PAYEE;
+        }
+    }
+
     public void annuler() {
         statut = StatutFacture.ANNULEE;
+    }
+
+    public void mettreBrouillon() {
+        statut = StatutFacture.BROUILLON;
+    }
+
+    public void recalculerMontant(BigDecimal montantTotal) {
+        this.montantTotal = montantTotal.setScale(2, java.math.RoundingMode.HALF_UP);
+        this.montantRestant = this.montantTotal.subtract(this.montantPaye)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+        if (this.montantRestant.signum() == 0) {
+            this.statut = StatutFacture.PAYEE;
+        } else if (this.montantPaye.signum() > 0) {
+            this.statut = StatutFacture.PARTIELLEMENT_PAYEE;
+        } else {
+            this.statut = StatutFacture.EN_ATTENTE;
+        }
     }
 
     public Long getId() {

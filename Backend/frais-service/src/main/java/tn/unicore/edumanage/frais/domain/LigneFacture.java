@@ -59,6 +59,10 @@ public class LigneFacture {
         this.tarif = tarif;
     }
 
+    void setFacture(Facture facture) {
+        this.facture = facture;
+    }
+
     public Long getId() {
         return id;
     }

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.unicore.edumanage.frais.api.dto.CreatePaiementRequest;
 import tn.unicore.edumanage.frais.api.dto.CreateTarifRequest;
 import tn.unicore.edumanage.frais.api.dto.FactureResponse;
+import tn.unicore.edumanage.frais.api.dto.PaiementResponse;
 import tn.unicore.edumanage.frais.api.dto.TarifResponse;
 import tn.unicore.edumanage.frais.service.FactureService;
 import tn.unicore.edumanage.frais.service.TarifService;
@@ -55,6 +56,12 @@ public class FraisController {
         return factureService.lister(etudiantId);
     }
 
+    @PostMapping("/factures")
+    @Operation(summary = "Creer la facture d'un etudiant")
+    public ResponseEntity<FactureResponse> creerFacture(@RequestParam Long etudiantId) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(factureService.creerFacture(etudiantId));
+    }
+
     @GetMapping("/factures/{id}")
     @Operation(summary = "Consulter une facture")
     public FactureResponse obtenirFacture(@PathVariable Long id) {
@@ -66,6 +73,18 @@ public class FraisController {
     public ResponseEntity<FactureResponse> enregistrerPaiement(
             @PathVariable Long id, @Valid @RequestBody CreatePaiementRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(factureService.enregistrerPaiement(id, request));
+    }
+
+    @GetMapping("/factures/{id}/paiements")
+    @Operation(summary = "Lister les paiements d'une facture")
+    public List<PaiementResponse> listerPaiements(@PathVariable Long id) {
+        return factureService.obtenir(id).paiements();
+    }
+
+    @PatchMapping("/factures/{id}")
+    @Operation(summary = "Modifier le statut d'une facture")
+    public FactureResponse modifierFacture(@PathVariable Long id) {
+        return factureService.annuler(id);
     }
 
     @PatchMapping("/factures/{id}/annuler")

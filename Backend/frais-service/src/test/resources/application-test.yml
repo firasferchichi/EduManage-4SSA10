@@ -11,6 +11,11 @@ spring:
   cloud:
     discovery:
       enabled: false
+  rabbitmq:
+    password: ""
+    listener:
+      simple:
+        auto-startup: false
 
 eureka:
   client:
