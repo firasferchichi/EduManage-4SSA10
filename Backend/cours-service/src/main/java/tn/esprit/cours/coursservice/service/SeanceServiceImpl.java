@@ -3,13 +3,12 @@ package tn.esprit.cours.coursservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.cours.coursservice.entity.Cours;
-import tn.esprit.cours.coursservice.entity.Salle;
-import tn.esprit.cours.coursservice.entity.Seance;
-import tn.esprit.cours.coursservice.entity.StatutSeance;
+import tn.esprit.cours.coursservice.dto.NotificationEvent;
+import tn.esprit.cours.coursservice.entity.*;
 import tn.esprit.cours.coursservice.exception.BadRequestException;
 import tn.esprit.cours.coursservice.exception.ConflictException;
 import tn.esprit.cours.coursservice.exception.ResourceNotFoundException;
+import tn.esprit.cours.coursservice.producer.NotificationProducer;
 import tn.esprit.cours.coursservice.repository.SeanceRepository;
 
 import java.util.List;
@@ -23,6 +22,8 @@ public class SeanceServiceImpl implements SeanceService {
     // On réutilise les autres services pour retrouver cours et salle (et leur 404)
     private final CoursService coursService;
     private final SalleService salleService;
+    private final InscriptionCoursService inscriptionCoursService;
+    private final NotificationProducer notificationProducer;
 
     @Override
     public Seance create(Seance seance) {
@@ -87,7 +88,20 @@ public class SeanceServiceImpl implements SeanceService {
             throw new ConflictException("La séance est déjà ANNULEE");
         }
         seance.setStatut(StatutSeance.ANNULEE);
-        return seanceRepository.save(seance);
+        Seance saved = seanceRepository.save(seance);
+
+        Long coursId = saved.getCours().getId();
+        String intitule = saved.getCours().getIntitule();
+        for (InscriptionCours inscription : inscriptionCoursService.getByCours(coursId)) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    String.valueOf(inscription.getEtudiantId()),
+                    "seance.annulee",
+                    "Séance annulée : " + intitule,
+                    "La séance du " + saved.getDate() + " (" + saved.getHeureDebut() + " - "
+                            + saved.getHeureFin() + ") du cours " + intitule + " est annulée.",
+                    "IN_APP"));
+        }
+        return saved;
     }
 
     // ---------- méthodes utilitaires privées ----------

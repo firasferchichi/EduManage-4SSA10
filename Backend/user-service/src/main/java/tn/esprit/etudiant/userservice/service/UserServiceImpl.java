@@ -9,11 +9,13 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.esprit.etudiant.userservice.dto.NotificationEvent;
 import tn.esprit.etudiant.userservice.dto.RegisterRequest;
 import tn.esprit.etudiant.userservice.dto.UpdateUserRequest;
 import tn.esprit.etudiant.userservice.dto.UserResponse;
 import tn.esprit.etudiant.userservice.entities.Role;
 import tn.esprit.etudiant.userservice.entities.User;
+import tn.esprit.etudiant.userservice.producer.NotificationProducer;
 import tn.esprit.etudiant.userservice.repository.UserRepository;
 
 @Service
@@ -23,6 +25,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final KeycloakAdminService keycloak;
+    private final NotificationProducer notificationProducer;
 
     @Override
     public UserResponse register(RegisterRequest request) {
@@ -36,12 +39,10 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Username already exists");
         }
 
-        // 1) Compte + rôle dans Keycloak
         String keycloakId = keycloak.createUser(username, email,
                 request.firstName(), request.lastName(),
                 request.password(), request.role().name());
 
-        // 2) Profil en base (si ça échoue, on supprime le compte Keycloak)
         try {
             User user = User.builder()
                     .keycloakId(keycloakId)
@@ -52,7 +53,17 @@ public class UserServiceImpl implements UserService {
                     .role(request.role())
                     .enabled(true)
                     .build();
-            return mapToResponse(userRepository.save(user));
+            User saved = userRepository.save(user);
+
+            notificationProducer.envoyer(new NotificationEvent(
+                    keycloakId,
+                    "etudiant.inscrit",
+                    "Bienvenue sur EduManage",
+                    "Bonjour " + request.firstName() + ", votre compte (" + request.role()
+                            + ") a été créé. Identifiant : " + username + ".",
+                    "IN_APP"));
+
+            return mapToResponse(saved);
         } catch (RuntimeException e) {
             keycloak.deleteUser(keycloakId);
             throw e;

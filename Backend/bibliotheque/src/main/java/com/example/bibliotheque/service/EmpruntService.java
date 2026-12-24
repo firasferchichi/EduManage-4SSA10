@@ -1,8 +1,10 @@
 package com.example.bibliotheque.service;
 
+import com.example.bibliotheque.dto.NotificationEvent;
 import com.example.bibliotheque.entity.Emprunt;
 import com.example.bibliotheque.entity.Exemplaire;
 import com.example.bibliotheque.entity.StatutEmprunt;
+import com.example.bibliotheque.producer.NotificationProducer;
 import com.example.bibliotheque.repository.EmpruntRepository;
 import com.example.bibliotheque.repository.ExemplaireRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ public class EmpruntService {
 
     private final ExemplaireRepository exemplaireRepo;
     private final EmpruntRepository empruntRepo;
+    private final NotificationProducer notificationProducer;
 
     @Transactional
     public Emprunt creer(Emprunt e) {
@@ -34,7 +37,17 @@ public class EmpruntService {
         e.setDateEmprunt(LocalDate.now());
         e.setDateRetourPrevue(LocalDate.now().plusDays(14));
         e.setStatut(StatutEmprunt.EN_COURS);
-        return empruntRepo.save(e);
+        Emprunt saved = empruntRepo.save(e);
+
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(saved.getEtudiantId()),   // TEMPORAIRE : sub Keycloak via Feign plus tard
+                "emprunt.cree",
+                "Emprunt enregistré",
+                "Votre emprunt a été enregistré. Date de retour prévue : "
+                        + saved.getDateRetourPrevue() + ".",
+                "IN_APP"));
+
+        return saved;
     }
 
     @Transactional
@@ -47,6 +60,12 @@ public class EmpruntService {
         e.setStatut(StatutEmprunt.RETOURNE);
         e.setDateRetourEffective(LocalDate.now());
         e.getExemplaire().setDisponible(true);
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(e.getEtudiantId()),
+                "emprunt.retourne",
+                "Retour enregistré",
+                "Le retour de votre emprunt du " + e.getDateEmprunt() + " a été enregistré. Merci.",
+                "IN_APP"));
         return e;
     }
 

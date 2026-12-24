@@ -22,7 +22,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/reclamation/v3/api-docs", "/frais/v3/api-docs",
                                 "/cours/v3/api-docs", "/bibliotheque/v3/api-docs",
-                                "/evaluation/v3/api-docs", "/user/v3/api-docs"
+                                "/evaluation/v3/api-docs", "/user/v3/api-docs",
+                                "/notification/v3/api-docs"
                         ).permitAll()
                         .anyExchange().authenticated()
                 )

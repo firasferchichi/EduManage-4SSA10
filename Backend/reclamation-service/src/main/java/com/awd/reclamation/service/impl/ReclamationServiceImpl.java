@@ -1,5 +1,6 @@
 package com.awd.reclamation.service.impl;
 
+import com.awd.reclamation.dto.NotificationEvent;
 import com.awd.reclamation.dto.ReclamationRequest;
 import com.awd.reclamation.dto.ReclamationResponse;
 import com.awd.reclamation.dto.ReclamationStatutRequest;
@@ -10,6 +11,7 @@ import com.awd.reclamation.exception.BusinessException;
 import com.awd.reclamation.exception.DuplicateResourceException;
 import com.awd.reclamation.exception.ResourceNotFoundException;
 import com.awd.reclamation.mapper.ReclamationMapper;
+import com.awd.reclamation.producer.NotificationProducer;
 import com.awd.reclamation.repository.ReclamationRepository;
 import com.awd.reclamation.service.ReclamationService;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ public class ReclamationServiceImpl implements ReclamationService {
     private static final Sort PLUS_RECENTES = Sort.by(Sort.Direction.DESC, "dateCreation");
 
     private final ReclamationRepository reclamationRepository;
+    private final NotificationProducer notificationProducer;
 
     @Override
     public ReclamationResponse create(ReclamationRequest request) {
@@ -37,6 +40,10 @@ public class ReclamationServiceImpl implements ReclamationService {
         r.setReference(genererReference());
         Reclamation saved = reclamationRepository.save(r);
         log.info("Réclamation créée : {} ({} #{})", saved.getReference(), saved.getTypeAuteur(), saved.getAuteurId());
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(saved.getAuteurId()), "reclamation.deposee",
+                "Réclamation reçue", "Votre réclamation " + saved.getReference() + " a bien été enregistrée.",
+                "IN_APP"));
         return ReclamationMapper.toResponse(saved);
     }
 
@@ -104,7 +111,21 @@ public class ReclamationServiceImpl implements ReclamationService {
         }
         Reclamation saved = reclamationRepository.save(r);
         log.info("Réclamation {} : statut → {}", saved.getReference(), nouveau);
+
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(saved.getAuteurId()),   // TEMPORAIRE : à convertir en sub Keycloak avec Feign
+                "reclamation.traitee",
+                "Réclamation " + saved.getReference() + " : " + nouveau,
+                construireContenu(saved, nouveau),
+                "IN_APP"));
+
         return ReclamationMapper.toResponse(saved);
+    }
+    private String construireContenu(Reclamation r, StatutReclamation statut) {
+        String base = "Votre réclamation " + r.getReference() + " est passée au statut " + statut + ".";
+        return (r.getReponse() == null || r.getReponse().isBlank())
+                ? base
+                : base + " Réponse : " + r.getReponse();
     }
 
     @Override

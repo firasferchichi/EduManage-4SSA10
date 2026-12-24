@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.unicore.edumanage.frais.api.dto.CreatePaiementRequest;
 import tn.unicore.edumanage.frais.api.dto.FactureResponse;
+import tn.unicore.edumanage.frais.config.NotificationEvent;
+import tn.unicore.edumanage.frais.producer.NotificationProducer;
 import tn.unicore.edumanage.frais.domain.Facture;
 import tn.unicore.edumanage.frais.domain.Paiement;
 import tn.unicore.edumanage.frais.domain.StatutFacture;
@@ -12,7 +14,6 @@ import tn.unicore.edumanage.frais.repository.PaiementRepository;
 import tn.unicore.edumanage.frais.service.error.BusinessConflictException;
 import tn.unicore.edumanage.frais.service.error.ResourceNotFoundException;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -20,12 +21,15 @@ public class FactureService {
     private final FactureRepository factureRepository;
     private final PaiementRepository paiementRepository;
     private final FacturePdfGenerator pdfGenerator;
+    private final NotificationProducer notificationProducer;
+
 
     public FactureService(FactureRepository factureRepository, PaiementRepository paiementRepository,
-                          FacturePdfGenerator pdfGenerator) {
+                          FacturePdfGenerator pdfGenerator, NotificationProducer notificationProducer) {
         this.factureRepository = factureRepository;
         this.paiementRepository = paiementRepository;
         this.pdfGenerator = pdfGenerator;
+        this.notificationProducer = notificationProducer;
     }
 
     @Transactional(readOnly = true)
@@ -59,6 +63,15 @@ public class FactureService {
         facture.enregistrerPaiement(paiement);
         paiementRepository.save(paiement);
         factureRepository.save(facture);
+
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(facture.getEtudiantId()),
+                "paiement.recu",
+                "Paiement reçu",
+                "Paiement de " + paiement.getMontant() + " DT enregistré pour la facture "
+                        + facture.getNumero() + ". Reste à payer : " + facture.getMontantRestant() + " DT.",
+                "IN_APP"));
+
         return ApiMapper.toResponse(facture);
     }
 

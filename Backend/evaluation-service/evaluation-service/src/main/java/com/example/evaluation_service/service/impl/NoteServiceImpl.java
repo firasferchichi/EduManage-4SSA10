@@ -1,7 +1,9 @@
 package com.example.evaluation_service.service.impl;
 
+import com.example.evaluation_service.dto.NotificationEvent;
 import com.example.evaluation_service.entity.Note;
 import com.example.evaluation_service.entity.Evaluation;
+import com.example.evaluation_service.producer.NotificationProducer;
 import com.example.evaluation_service.repository.NoteRepository;
 import com.example.evaluation_service.repository.EvaluationRepository;
 import com.example.evaluation_service.service.NoteService;
@@ -19,6 +21,7 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository repository;
     private final EvaluationRepository evaluationRepository;
+    private final NotificationProducer notificationProducer;
 
     @Override
     public Note ajouter(Note note) {
@@ -28,7 +31,24 @@ public class NoteServiceImpl implements NoteService {
         Evaluation evaluation = trouverEvaluation(evaluationId);
         note.setEvaluation(evaluation);
 
-        return repository.save(note);
+        Note saved = repository.save(note);
+
+        notificationProducer.envoyer(new NotificationEvent(
+                String.valueOf(saved.getEtudiantId()),   // TEMPORAIRE : sub Keycloak via Feign plus tard
+                "note.publiee",
+                "Nouvelle note disponible",
+                construireContenuNote(saved),
+                "IN_APP"));
+
+        return saved;
+    }
+
+    private String construireContenuNote(Note n) {
+        String contenu = "Une nouvelle note a été saisie : " + n.getValeur() + ".";
+        if (n.getAppreciation() != null && !n.getAppreciation().isBlank()) {
+            contenu += " Appréciation : " + n.getAppreciation();
+        }
+        return contenu;
     }
 
     @Override
