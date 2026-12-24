@@ -24,6 +24,14 @@ spring:
   cloud:
     compatibility-verifier:
       enabled: true
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: basic
+  logging:
+    level:
+      tn.unicore.edumanage.frais.client: DEBUG
   rabbitmq:
     host: localhost
     port: 5672

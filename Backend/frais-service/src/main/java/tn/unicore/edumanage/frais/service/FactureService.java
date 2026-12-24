@@ -22,14 +22,16 @@ public class FactureService {
     private final PaiementRepository paiementRepository;
     private final FacturePdfGenerator pdfGenerator;
     private final NotificationProducer notificationProducer;
+    private final DestinataireResolver destinataireResolver;
 
 
     public FactureService(FactureRepository factureRepository, PaiementRepository paiementRepository,
-                          FacturePdfGenerator pdfGenerator, NotificationProducer notificationProducer) {
+                          FacturePdfGenerator pdfGenerator, NotificationProducer notificationProducer, DestinataireResolver destinataireResolver) {
         this.factureRepository = factureRepository;
         this.paiementRepository = paiementRepository;
         this.pdfGenerator = pdfGenerator;
         this.notificationProducer = notificationProducer;
+        this.destinataireResolver = destinataireResolver;
     }
 
     @Transactional(readOnly = true)
@@ -64,13 +66,16 @@ public class FactureService {
         paiementRepository.save(paiement);
         factureRepository.save(facture);
 
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(facture.getEtudiantId()),
-                "paiement.recu",
-                "Paiement reçu",
-                "Paiement de " + paiement.getMontant() + " DT enregistré pour la facture "
-                        + facture.getNumero() + ". Reste à payer : " + facture.getMontantRestant() + " DT.",
-                "IN_APP"));
+        String destinataire = destinataireResolver.resoudre(facture.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,                      // sub Keycloak
+                    "paiement.recu",
+                    "Paiement reçu",
+                    "Paiement de " + paiement.getMontant() + " DT enregistré pour la facture "
+                            + facture.getNumero() + ". Reste à payer : " + facture.getMontantRestant() + " DT.",
+                    "IN_APP"));
+        }
 
         return ApiMapper.toResponse(facture);
     }
