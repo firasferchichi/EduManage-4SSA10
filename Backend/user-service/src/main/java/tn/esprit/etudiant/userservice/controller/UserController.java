@@ -1,6 +1,7 @@
 package tn.esprit.etudiant.userservice.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -68,5 +69,11 @@ public class UserController {
     @PreAuthorize(Roles.ADMIN)
     public UserResponse updateUserStatus(@PathVariable Long id, @RequestParam Boolean enabled) {
         return userService.updateUserStatus(id, enabled);
+    }
+
+    @GetMapping("/{id}/keycloak-id")
+    @PreAuthorize(Roles.TOUS)
+    public Map<String, String> keycloakId(@PathVariable Long id) {
+        return Map.of("keycloakId", userService.getUserById(id).keycloakId());
     }
 }
