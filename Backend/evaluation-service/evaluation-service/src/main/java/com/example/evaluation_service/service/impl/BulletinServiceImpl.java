@@ -6,6 +6,7 @@ import com.example.evaluation_service.producer.NotificationProducer;
 import com.example.evaluation_service.repository.BulletinRepository;
 import com.example.evaluation_service.service.BulletinService;
 
+import com.example.evaluation_service.service.DestinataireResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
@@ -19,20 +20,24 @@ public class BulletinServiceImpl implements BulletinService {
 
     private final BulletinRepository repository;
     private final NotificationProducer notificationProducer;
-
+    private final DestinataireResolver destinataireResolver;
 
     @Override
     public Bulletin ajouter(Bulletin bulletin) {
+
         Bulletin saved = repository.save(bulletin);
 
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(saved.getEtudiantId()),   // TEMPORAIRE
-                "bulletin.genere",
-                "Bulletin disponible",
-                "Votre bulletin du " + saved.getSemestre() + " (" + saved.getAnneeUniversitaire()
-                        + ") est disponible. Moyenne : " + saved.getMoyenneGenerale()
-                        + ", mention : " + saved.getMention() + ".",
-                "IN_APP"));
+        String destinataire = destinataireResolver.resoudre(saved.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,
+                    "bulletin.genere",
+                    "Bulletin disponible",
+                    "Votre bulletin du " + saved.getSemestre() + " (" + saved.getAnneeUniversitaire()
+                            + ") est disponible. Moyenne : " + saved.getMoyenneGenerale()
+                            + ", mention : " + saved.getMention() + ".",
+                    "IN_APP"));
+        }
 
         return saved;
     }

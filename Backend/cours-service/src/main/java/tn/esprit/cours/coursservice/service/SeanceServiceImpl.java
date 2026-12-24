@@ -19,11 +19,11 @@ import java.util.List;
 public class SeanceServiceImpl implements SeanceService {
 
     private final SeanceRepository seanceRepository;
-    // On réutilise les autres services pour retrouver cours et salle (et leur 404)
     private final CoursService coursService;
     private final SalleService salleService;
     private final InscriptionCoursService inscriptionCoursService;
     private final NotificationProducer notificationProducer;
+    private final DestinataireResolver destinataireResolver;
 
     @Override
     public Seance create(Seance seance) {
@@ -31,7 +31,6 @@ public class SeanceServiceImpl implements SeanceService {
         seance.setId(null);
         seance.setCours(chargerCours(seance));
         seance.setSalle(chargerSalle(seance));
-        // Toute nouvelle séance démarre à PLANIFIEE, quoi que le client envoie
         seance.setStatut(StatutSeance.PLANIFIEE);
         return seanceRepository.save(seance);
     }
@@ -93,8 +92,12 @@ public class SeanceServiceImpl implements SeanceService {
         Long coursId = saved.getCours().getId();
         String intitule = saved.getCours().getIntitule();
         for (InscriptionCours inscription : inscriptionCoursService.getByCours(coursId)) {
+            String destinataire = destinataireResolver.resoudre(inscription.getEtudiantId());
+            if (destinataire == null) {
+                continue;   // étudiant introuvable : on passe au suivant
+            }
             notificationProducer.envoyer(new NotificationEvent(
-                    String.valueOf(inscription.getEtudiantId()),
+                    destinataire,
                     "seance.annulee",
                     "Séance annulée : " + intitule,
                     "La séance du " + saved.getDate() + " (" + saved.getHeureDebut() + " - "

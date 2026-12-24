@@ -23,6 +23,7 @@ public class EmpruntService {
     private final ExemplaireRepository exemplaireRepo;
     private final EmpruntRepository empruntRepo;
     private final NotificationProducer notificationProducer;
+    private final DestinataireResolver destinataireResolver;
 
     @Transactional
     public Emprunt creer(Emprunt e) {
@@ -39,13 +40,16 @@ public class EmpruntService {
         e.setStatut(StatutEmprunt.EN_COURS);
         Emprunt saved = empruntRepo.save(e);
 
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(saved.getEtudiantId()),   // TEMPORAIRE : sub Keycloak via Feign plus tard
-                "emprunt.cree",
-                "Emprunt enregistré",
-                "Votre emprunt a été enregistré. Date de retour prévue : "
-                        + saved.getDateRetourPrevue() + ".",
-                "IN_APP"));
+        String destinataire = destinataireResolver.resoudre(saved.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,
+                    "emprunt.cree",
+                    "Emprunt enregistré",
+                    "Votre emprunt a été enregistré. Date de retour prévue : "
+                            + saved.getDateRetourPrevue() + ".",
+                    "IN_APP"));
+        }
 
         return saved;
     }
@@ -60,12 +64,15 @@ public class EmpruntService {
         e.setStatut(StatutEmprunt.RETOURNE);
         e.setDateRetourEffective(LocalDate.now());
         e.getExemplaire().setDisponible(true);
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(e.getEtudiantId()),
-                "emprunt.retourne",
-                "Retour enregistré",
-                "Le retour de votre emprunt du " + e.getDateEmprunt() + " a été enregistré. Merci.",
-                "IN_APP"));
+        String destinataire = destinataireResolver.resoudre(e.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,
+                    "emprunt.retourne",
+                    "Retour enregistré",
+                    "Le retour de votre emprunt du " + e.getDateEmprunt() + " a été enregistré. Merci.",
+                    "IN_APP"));
+        }
         return e;
     }
 

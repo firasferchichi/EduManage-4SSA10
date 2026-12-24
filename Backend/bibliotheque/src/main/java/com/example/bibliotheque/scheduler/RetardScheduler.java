@@ -1,6 +1,6 @@
 package com.example.bibliotheque.scheduler;
 
-import org.springframework.scheduling.annotation.Scheduled;
+import com.example.bibliotheque.service.DestinataireResolver;
 import org.springframework.stereotype.Component;
 
 import com.example.bibliotheque.dto.NotificationEvent;
@@ -15,22 +15,22 @@ public class RetardScheduler {
 
     private final EmpruntService empruntService;
     private final NotificationProducer notificationProducer;
-
-    // Tous les jours à 08:00
-    @Scheduled(cron = "0 0 8 * * *")
-    public void notifierRetards() {
-        envoyerRappels();
-    }
+    private final DestinataireResolver destinataireResolver;   // ajouté
 
     public int envoyerRappels() {
         var retards = empruntService.retards();
-        retards.forEach(e -> notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(e.getEtudiantId()),
-                "emprunt.retard",
-                "Emprunt en retard",
-                "Votre emprunt du " + e.getDateEmprunt() + " devait être rendu le "
-                        + e.getDateRetourPrevue() + ". Merci de le retourner.",
-                "IN_APP")));
+        retards.forEach(e -> {
+            String destinataire = destinataireResolver.resoudre(e.getEtudiantId());
+            if (destinataire != null) {
+                notificationProducer.envoyer(new NotificationEvent(
+                        destinataire,
+                        "emprunt.retard",
+                        "Emprunt en retard",
+                        "Votre emprunt du " + e.getDateEmprunt() + " devait être rendu le "
+                                + e.getDateRetourPrevue() + ". Merci de le retourner.",
+                        "IN_APP"));
+            }
+        });
         return retards.size();
     }
 }

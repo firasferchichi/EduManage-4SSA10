@@ -6,6 +6,7 @@ import com.example.evaluation_service.entity.Evaluation;
 import com.example.evaluation_service.producer.NotificationProducer;
 import com.example.evaluation_service.repository.NoteRepository;
 import com.example.evaluation_service.repository.EvaluationRepository;
+import com.example.evaluation_service.service.DestinataireResolver;
 import com.example.evaluation_service.service.NoteService;
 
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository repository;
     private final EvaluationRepository evaluationRepository;
     private final NotificationProducer notificationProducer;
+    private final DestinataireResolver  destinataireResolver;
 
     @Override
     public Note ajouter(Note note) {
@@ -33,12 +35,15 @@ public class NoteServiceImpl implements NoteService {
 
         Note saved = repository.save(note);
 
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(saved.getEtudiantId()),   // TEMPORAIRE : sub Keycloak via Feign plus tard
-                "note.publiee",
-                "Nouvelle note disponible",
-                construireContenuNote(saved),
-                "IN_APP"));
+        String destinataire = destinataireResolver.resoudre(saved.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,
+                    "note.publiee",
+                    "Nouvelle note disponible",
+                    construireContenuNote(saved),
+                    "IN_APP"));
+        }
 
         return saved;
     }

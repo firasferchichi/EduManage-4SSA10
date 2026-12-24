@@ -21,6 +21,7 @@ public class ReservationService {
     private final ReservationRepository reservationRepo;
     private final OuvrageRepository ouvrageRepo;
     private final NotificationProducer notificationProducer;
+    private final DestinataireResolver destinataireResolver;
 
     public Reservation creer(Reservation r) {
         Ouvrage o = ouvrageRepo.findById(r.getOuvrage().getId())
@@ -30,13 +31,16 @@ public class ReservationService {
         r.setDateReservation(LocalDateTime.now());
         r.setStatut(StatutReservation.EN_ATTENTE);
         Reservation saved = reservationRepo.save(r);
-
-        notificationProducer.envoyer(new NotificationEvent(
-                String.valueOf(saved.getEtudiantId()),
-                "reservation.creee",
-                "Réservation enregistrée",
-                "Votre réservation de l'ouvrage « " + o.getTitre() + " » est en attente.",
-                "IN_APP"));
+        
+        String destinataire = destinataireResolver.resoudre(saved.getEtudiantId());
+        if (destinataire != null) {
+            notificationProducer.envoyer(new NotificationEvent(
+                    destinataire,
+                    "reservation.creee",
+                    "Réservation enregistrée",
+                    "Votre réservation de l'ouvrage « " + o.getTitre() + " » est en attente.",
+                    "IN_APP"));
+        }
 
         return saved;
     }

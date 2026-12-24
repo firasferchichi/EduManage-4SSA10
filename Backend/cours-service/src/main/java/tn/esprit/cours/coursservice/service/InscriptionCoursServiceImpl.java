@@ -21,7 +21,7 @@ public class InscriptionCoursServiceImpl implements InscriptionCoursService {
 
     @Override
     public InscriptionCours inscrire(Long coursId, Long etudiantId) {
-        Cours cours = coursService.getById(coursId); // 404 si le cours n'existe pas
+        Cours cours = coursService.getById(coursId);
         if (inscriptionCoursRepository.existsByCoursIdAndEtudiantId(coursId, etudiantId)) {
             throw new ConflictException("L'étudiant " + etudiantId + " est déjà inscrit au cours " + coursId);
         }
