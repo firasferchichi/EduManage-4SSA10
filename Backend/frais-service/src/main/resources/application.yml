@@ -29,9 +29,6 @@ spring:
         config:
           default:
             logger-level: basic
-  logging:
-    level:
-      tn.unicore.edumanage.frais.client: DEBUG
   rabbitmq:
     host: localhost
     port: 5672
@@ -48,3 +45,6 @@ eureka:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+logging:
+  level:
+    tn.unicore.edumanage.frais.client: DEBUG
