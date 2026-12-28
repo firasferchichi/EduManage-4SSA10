@@ -45,7 +45,7 @@ try {
 } catch { Log "Keycloak KO : $($_.Exception.Message)" }
 
 Log "--- appels via la gateway (8888)"
-$paths = "/api/reclamations","/api/users","/api/cours","/api/ouvrages","/api/evaluations","/api/factures","/api/notifications"
+$paths = "/api/reclamations","/api/users","/api/cours","/api/ouvrages","/api/evaluations","/api/factures","/api/notifications/me"
 foreach ($p in $paths) {
   try {
     $h = @{}; if ($token) { $h.Authorization = "Bearer $token" }
