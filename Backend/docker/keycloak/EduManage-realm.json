@@ -1,0 +1,72 @@
+{
+  "realm": "EduManage",
+  "displayName": "EduManage",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Administrateur de la plateforme" },
+      { "name": "ENSEIGNANT", "description": "Enseignant" },
+      { "name": "ETUDIANT", "description": "Étudiant" },
+      { "name": "BIBLIOTHECAIRE", "description": "Bibliothécaire" },
+      { "name": "SERVICE", "description": "Compte technique pour les appels entre microservices" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "edumanage-frontend",
+      "name": "EduManage Angular",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "rootUrl": "http://localhost:4200",
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:4200/*" }
+    },
+    {
+      "clientId": "swagger-user-service",
+      "name": "Swagger UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8888/*", "http://localhost:8073/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "bibliotheque-service",
+      "name": "bibliotheque (compte technique)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "bibliotheque-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@edumanage.tn",
+      "firstName": "Admin",
+      "lastName": "EduManage",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "admin123", "temporary": false } ],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "service-account-bibliotheque-service",
+      "enabled": true,
+      "serviceAccountClientId": "bibliotheque-service",
+      "realmRoles": ["SERVICE"]
+    }
+  ]
+}
