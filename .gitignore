@@ -17,3 +17,11 @@ dist/
 .DS_Store
 Thumbs.db
 .env
+
+# Fichiers temporaires de l export Keycloak
+Backend/docker/export-keycloak.ps1
+Backend/docker/export-log.txt
+Backend/docker/check-stack.ps1
+Backend/docker/check-log.txt
+Backend/docker/diag.ps1
+Backend/docker/diag-log.txt
